@@ -1,56 +1,52 @@
-# Welcome to your Expo app 👋
+# Weight Trend
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+An Android app that turns daily weigh-ins into a weekly trend, so one heavy morning doesn't matter.
 
-## Get started
+- **Quick daily entry:** starts from your last weight, so most days it's a couple of taps
+- **7-day average**, and how it compares with the 7 days before
+- **Home-screen widgets:** a wide one with a chart and log button, and a small one with the numbers
+- **Goal weight**, editing for past days, kilograms or stone and pounds, black or white theme
+- **Health Connect import** for weights from Renpho Health, Garmin Connect and other apps
 
-1. Install dependencies
+## Install it on your phone
 
-   ```bash
-   npm install
-   ```
+You need Android 8 or newer.
 
-2. Start the app
+1. On your phone, download [weight-trend.apk](https://github.com/Bilalm354/weight-trend-app/releases/latest/download/weight-trend.apk).
+2. Open the download. If Android asks, allow your browser to install unknown apps, then go back and tap **Install**.
+3. To add a widget, press and hold an empty part of your home screen, tap **Widgets** and find **Weight Trend**.
 
-   ```bash
-   npx expo start
-   ```
+To update, download and install the newest file over the top. Your weights are kept. Uninstalling deletes them.
 
-In the output, you'll find options to open the app in a
+## Your data
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+Weights are stored in a database on the phone. The app has no account, no internet permission and is left out of Google's cloud backup. That also means there is no copy if you lose the phone.
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+Health Connect import is off until you turn it on in Settings. It only reads, when the app opens. It uses the first reading of each day and never replaces a weight you typed in.
 
-## Get a fresh project
+## How the numbers work
 
-When you're ready, run:
+- The average is the mean of the weights logged in the last 7 days, today included. Missed days are left out, not guessed.
+- The weekly change is that average minus the average of the 7 days before.
+- When either week has fewer than 4 weights, the app says how many days it is based on.
+
+## Development
+
+You need Node 22. For Android builds you also need JDK 17 and Android Studio. Expo Go won't work, because the widget and Health Connect need native code.
 
 ```bash
-npm run reset-project
+npm install
+npm run web       # quick look in a browser
+npm run android   # build onto a connected phone or emulator
+npm run check     # lint, types and tests
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Every pull request is linted, tested, built, and tried on an emulator. Every merge to `master` publishes a new [release](https://github.com/Bilalm354/weight-trend-app/releases).
 
-### Other setup steps
+Releases are signed with the standard React Native development key, so that each one installs over the last. That is fine for installing it yourself, but a Play Store version would need a private key.
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+See [AGENTS.md](AGENTS.md) for the code layout and rules.
 
-## Learn more
+## Licence
 
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+See [LICENSE](LICENSE).

@@ -1,0 +1,96 @@
+# Keep this file's name: the build number comes from its run count, and Android
+# refuses to install an update with a lower number.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+
+  android:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    env:
+      APP_RELEASE: '1'
+      BUILD_NUMBER: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - run: npm ci
+      - run: npx expo prebuild --platform android --no-install
+      - name: Build the APK
+        # arm64 is for phones, x86_64 is for the emulator below.
+        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,x86_64
+        working-directory: android
+      - run: mv android/app/build/outputs/apk/release/app-release.apk weight-trend.apk
+      - name: Allow the emulator to use KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Use the app on an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          script: python3 scripts/smoke_test.py weight-trend.apk
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: weight-trend
+          path: |
+            weight-trend.apk
+            *.png
+
+  release:
+    if: github.event_name == 'push'
+    needs: android
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: weight-trend
+      - name: Publish the APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v1.0.${{ github.run_number }}
+        run: >
+          gh release create "$TAG" weight-trend.apk app.png widget.png
+          --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA"
+          --title "Weight Trend $TAG" --generate-notes
