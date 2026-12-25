@@ -1,6 +1,12 @@
 # Weight Trend
 
-An Android app that turns daily weigh-ins into a weekly trend, so one heavy morning doesn't matter.
+An Android app for following your weekly weight trend, with home-screen widgets so you can check it without opening the app.
+
+## Why
+
+Body weight moves up and down from day to day, which makes a single reading easy to misread. Comparing week with week shows the direction you're actually heading.
+
+## What it does
 
 - **Quick daily entry:** starts from your last weight, so most days it's a couple of taps
 - **7-day average**, and how it compares with the 7 days before
@@ -50,3 +56,7 @@ See [AGENTS.md](AGENTS.md) for the code layout and rules.
 ## Licence
 
 See [LICENSE](LICENSE).
+
+---
+
+Built by [Bilal Minhas](https://www.bilalminhas.com).
