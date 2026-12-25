@@ -2,6 +2,8 @@
 
 An Android app for following your weekly weight trend, with home-screen widgets so you can check it without opening the app.
 
+![The app in black and white themes, with its two widgets](docs/screenshots.png)
+
 ## Why
 
 Body weight moves up and down from day to day, which makes a single reading easy to misread. Comparing week with week shows the direction you're actually heading.

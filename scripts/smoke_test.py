@@ -67,11 +67,6 @@ def tap(node: dict[str, str]) -> None:
     adb("shell", "input", "tap", *center(node))
 
 
-def hold(node: dict[str, str]) -> None:
-    x, y = center(node)
-    adb("shell", "input", "swipe", x, y, x, y, "1500")
-
-
 def screenshot(name: str) -> None:
     with open(f"{name}.png", "wb") as file:
         subprocess.run(["adb", "exec-out", "screencap", "-p"], stdout=file, check=False)
@@ -102,9 +97,17 @@ def test_widget() -> None:
     time.sleep(3)
     width, height = map(int, re.findall(r"\d+", adb("shell", "wm", "size"))[:2])
     middle = str(width // 2)
-    adb("shell", "input", "swipe", middle, str(height * 3 // 4), middle, str(height // 5), "300")
-    hold(find("Weight Trend"))
+    # Press and hold an empty part of the home screen, as the README says.
+    empty = str(height * 2 // 5)
+    adb("shell", "input", "swipe", middle, empty, middle, empty, "1500")
     tap(find(lambda node: label(node).startswith("Widgets")))
+    time.sleep(3)
+    for _ in range(6):
+        if any("Weight Trend" in label(node) for node in nodes()):
+            break
+        adb("shell", "input", "swipe", middle, str(height * 3 // 4), middle, str(height // 2), "500")
+        time.sleep(1)
+    tap(find("Weight Trend"))
     preview = find("Weight trend")
     tap(preview)
     try:
