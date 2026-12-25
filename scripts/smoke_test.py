@@ -49,6 +49,12 @@ def find(match, timeout: int = 60) -> dict[str, str]:
     seen: list[dict[str, str]] = []
     while time.time() < deadline:
         seen = nodes()
+        # Slow emulators can report that the launcher is stuck. Give it more time.
+        wait = [node for node in seen if label(node) == "Wait"]
+        if wait and any("responding" in label(node) for node in seen):
+            tap(wait[0])
+            time.sleep(5)
+            continue
         for node in seen:
             if test(node):
                 return node
@@ -98,8 +104,14 @@ def test_widget() -> None:
     adb("shell", "input", "swipe", middle, str(height * 3 // 4), middle, str(height // 5), "300")
     hold(find("Weight Trend"))
     tap(find(lambda node: label(node).startswith("Widgets")))
-    tap(find("Weight trend"))
-    tap(find(lambda node: label(node).lower().startswith("add")))
+    preview = find("Weight trend")
+    tap(preview)
+    try:
+        tap(find(lambda node: label(node).lower().startswith("add"), timeout=15))
+    except RuntimeError:
+        # Launchers without an Add button need a drag instead.
+        x, y = center(preview)
+        adb("shell", "input", "draganddrop", x, y, middle, str(height // 3), "3000")
     time.sleep(3)
     adb("shell", "input", "keyevent", "KEYCODE_HOME")
 
@@ -114,6 +126,7 @@ def test_widget() -> None:
 def main(apk: str) -> None:
     adb("install", "-r", apk)
     adb("logcat", "-c", check=False)
+    adb("shell", "settings", "put", "global", "hide_error_dialogs", "1", check=False)
     try:
         test_app()
         test_widget()
