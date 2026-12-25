@@ -85,6 +85,7 @@ def test_app() -> None:
     launch()
     find("Log your weight to start your trend", timeout=120)
     tap(find(lambda node: node.get("class") == "android.widget.EditText"))
+    time.sleep(5)  # Let the keyboard open, or the first digit can be lost.
     adb("shell", "input", "text", "80.2")
     tap(find("Save weight"))
     find("Saved")
